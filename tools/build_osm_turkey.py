@@ -311,14 +311,14 @@ def stage_download(work: Path, args) -> dict:
     pbf = raw / "turkey.osm.pbf"
     info_path = work / "download.json"
     if info_path.exists() and pbf.exists() and "download" not in args.force:
-        return json.loads(info_path.read_text())
+        return json.loads(info_path.read_text(encoding="utf-8"))
     log(f"downloading {args.pbf_url}")
     code = curl(args.pbf_url, pbf, resume=True)
     if code not in (200, 206, 416):
         raise SystemExit(f"PBF download failed: HTTP {code}")
     md5_remote = None
     if curl(args.pbf_url + ".md5", raw / "turkey.osm.pbf.md5") == 200:
-        md5_remote = (raw / "turkey.osm.pbf.md5").read_text().split()[0]
+        md5_remote = (raw / "turkey.osm.pbf.md5").read_text(encoding="utf-8").split()[0]
     md5_local = md5sum(pbf)
     if md5_remote and md5_remote != md5_local:
         raise SystemExit(f"md5 mismatch: {md5_local} != {md5_remote}")
@@ -336,7 +336,7 @@ def stage_download(work: Path, args) -> dict:
             "md5_checked": bool(md5_remote), "osm_timestamp": ts, "osm_sequence": seq,
             "downloaded_utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "kgm_url": KGM_URL}
-    info_path.write_text(json.dumps(info, indent=1))
+    info_path.write_text(json.dumps(info, indent=1), encoding="utf-8")
     return info
 
 
@@ -933,7 +933,7 @@ def stage_elevation(work: Path, raw: dict, args) -> np.ndarray:
             log(f"  SRTM {k + 1}/{len(tiles)} tiles")
     stats["tiles"] = len(tiles)
     np.savez_compressed(path, z=z)
-    (work / "elev_stats.json").write_text(json.dumps(dict(stats), indent=1))
+    (work / "elev_stats.json").write_text(json.dumps(dict(stats), indent=1), encoding="utf-8")
     return z
 
 
@@ -1901,7 +1901,7 @@ def main(argv=None) -> None:
                 "share_of_epdk_dc_sockets_pct": round(100 * plugs["DC"] / EPDK_STATS["sockets_dc"], 1),
                 "note": "OSM plug counts default to 1 where untagged, so they are lower bounds; EPDK counts sockets of "
                         "all commercial stations"}
-    elev_stats = json.loads((work / "elev_stats.json").read_text()) if (work / "elev_stats.json").exists() else {}
+    elev_stats = json.loads((work / "elev_stats.json").read_text(encoding="utf-8")) if (work / "elev_stats.json").exists() else {}
     meta = {
         "name": "EVRoute Turkey real-data network",
         "build_utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

@@ -78,7 +78,7 @@ def _exported(tmp_path, capsys, *argv) -> dict:
     path = tmp_path / "sc.json"
     assert main(["export-scenario", *argv, "-o", str(path)]) == 0
     capsys.readouterr()
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def test_tariff_options_build_the_tariff(tmp_path, capsys):
@@ -128,7 +128,7 @@ def test_scenario_files(tmp_path, capsys):
     assert main(["plan", str(missing)]) == 2
     assert "no scenario file" in _error_line(capsys)
     for name, text in (("bad.json", "{not json"), ("empty.json", "{}"), ("list.json", "[1, 2]")):
-        (tmp_path / name).write_text(text)
+        (tmp_path / name).write_text(text, encoding="utf-8")
         assert main(["plan", str(tmp_path / name)]) == 2
         assert "cannot read scenario" in _error_line(capsys)
     # a file written by export-scenario plans like the preset with the same overrides
@@ -151,7 +151,7 @@ def test_plan_json_is_standard_json_for_infeasible_plans(tmp_path, capsys):
     def reject(token):
         raise ValueError(f"non-standard JSON constant {token}")
 
-    d = json.loads(out.read_text(), parse_constant=reject)
+    d = json.loads(out.read_text(encoding="utf-8"), parse_constant=reject)
     assert d["feasible"] is False and d["summary"]["total_time_s"] is None
     assert d["summary"]["generalized_cost"] is None
 

@@ -83,7 +83,7 @@ def exp_case_studies(out: Path, quick: bool) -> dict[str, Any]:
     ]
     (out / "table.tex").write_text(
         latex_table(tex_rows, ["case", "algorithm", "feas.", "time [min]", "stops", "charge [min]", "money", "runtime [ms]"],
-                    "Turkey intercity case studies: all algorithms.", "tab:cases", "llrrrrrr")
+                    "Turkey intercity case studies: all algorithms.", "tab:cases", "llrrrrrr"), encoding="utf-8"
     )
     return {"rows": len(rows)}
 
@@ -166,7 +166,7 @@ def exp_optimality_gap(out: Path, quick: bool) -> dict[str, Any]:
     (out / "table.tex").write_text(
         latex_table([[a, f"{100 * summary[a]['feasible_rate']:.0f}\\%", summary[a].get("mean", math.nan), summary[a].get("p95", math.nan), summary[a].get("max", math.nan)] for a in heur],
                     ["algorithm", "feasible", "mean gap [\\%]", "p95 gap [\\%]", "max gap [\\%]"],
-                    "Optimality gap of heuristics with respect to the continuous optimum (CFP).", "tab:gap")
+                    "Optimality gap of heuristics with respect to the continuous optimum (CFP).", "tab:gap"), encoding="utf-8"
     )
     if _can_plot():
         plots.box_plot(groups, "gap to optimum [%]", out / "fig_gap")
@@ -341,7 +341,7 @@ def exp_vehicles(out: Path, quick: bool) -> dict[str, Any]:
     (out / "table.tex").write_text(
         latex_table([[r["vehicle"], r["time_min"] if r["feasible"] else "--", r["stops"], r["charge_min"], r["energy_kwh"], r["money"]] for r in rows],
                     ["vehicle", "time [min]", "stops", "charge [min]", "energy [kWh]", "money"],
-                    "Karaman to Istanbul with different vehicles (BLS-A*).", "tab:vehicles")
+                    "Karaman to Istanbul with different vehicles (BLS-A*).", "tab:vehicles"), encoding="utf-8"
     )
     return {"rows": len(rows)}
 
@@ -472,7 +472,7 @@ def exp_tariffs(out: Path, quick: bool) -> dict[str, Any]:
     (out / "table.tex").write_text(
         latex_table(tex, ["case", "tariff", "money (time-opt.)", "money (cost-opt.)", "holds", "front size", "incomplete"],
                     "Charging tariffs: mean charging cost of the time- and cost-optimal plans over the departures, "
-                    "voluntary holds and (time, money) front sizes.", "tab:tariffs", "llrrrrr")
+                    "voluntary holds and (time, money) front sizes.", "tab:tariffs", "llrrrrr"), encoding="utf-8"
     )
     for case, (_, h, sc, plans) in showcase.items():
         try:
@@ -683,7 +683,7 @@ def exp_real_data(out: Path, quick: bool) -> dict[str, Any]:
                           "runtime [s]", "labels"],
                     "The same trips on the approximate network with synthetic stations (approx), on OpenStreetMap "
                     "roads with the OSM charging stations (osm) and with OSM plus synthetic DC gap-fillers (hybrid). "
-                    "Road network and stations: © OpenStreetMap contributors (ODbL).", "tab:real-data", "lllrrrrrrr")
+                    "Road network and stations: © OpenStreetMap contributors (ODbL).", "tab:real-data", "lllrrrrrrr"), encoding="utf-8"
     )
     return {"rows": len(rows), "trips": len(trips)}
 

@@ -108,7 +108,7 @@ def make_results(root: Path, *, break_bls: bool = False, dominated_pareto: bool 
         front.append((495.0, 1160.0, 0.0195))  # worse than (493.8, 1148.8, 0.0189) in every criterion
     write_csv(root / "pareto" / f"{cases[0]}.csv",
               [{"case": cases[0], **row("pareto", t, money=m, soh_pct=w, runtime_ms="", settled=0)} for t, m, w in front])
-    (root / "pareto" / "summary.json").write_text(json.dumps({cases[0]: {"front_size": len(front)}}))
+    (root / "pareto" / "summary.json").write_text(json.dumps({cases[0]: {"front_size": len(front)}}), encoding="utf-8")
     # robustness
     write_csv(root / "robustness" / "results.csv", [
         {"safety_factor": f, "algorithm": "bls-astar", "feasible": True, "planned_time_min": pt, "stops": 2, "n": 200,
@@ -325,10 +325,10 @@ def test_missing_failed_and_unknown_experiments(tmp_path):
     root = make_results(tmp_path / "r")
     shutil.rmtree(root / "pareto")
     shutil.rmtree(root / "robustness")
-    report = json.loads((root / "report.json").read_text())
+    report = json.loads((root / "report.json").read_text(encoding="utf-8"))
     del report["pareto"]
     report["robustness"] = {"status": "failed", "seconds": 0.1, "result": {"error": "RuntimeError('boom')"}}
-    (root / "report.json").write_text(json.dumps(report))
+    (root / "report.json").write_text(json.dumps(report), encoding="utf-8")
     write_csv(root / "my-extra" / "results.csv", [{"a": 1, "b": 2.5}, {"a": 2, "b": 3.5}])
     p = R.results_payload(root)
     assert section(p, "pareto")["status"] == "missing" and section(p, "pareto")["index"] is None
@@ -554,7 +554,7 @@ def test_real_quick_tariffs_experiment(tmp_path, monkeypatch):
             assert float(r["hold_min"]) == 0.0 and r["status"] == "goal"
         if r["kind"] == "pareto":
             assert int(r["front_size"]) > 0 and r["complete"] in ("0", "1")
-    assert read_rows(out / "fronts.csv") and json.loads((out / "summary.json").read_text())["charge_step_soc"] == 0.05
+    assert read_rows(out / "fronts.csv") and json.loads((out / "summary.json").read_text(encoding="utf-8"))["charge_step_soc"] == 0.05
     assert (out / "turkey-antalya-ankara" / "viewer.html").exists()
     p = embedded_payload((tmp_path / "res" / "results.html").read_text(encoding="utf-8"))
     s = section(p, "tariffs")
@@ -753,10 +753,10 @@ def test_rerun_keeps_the_report_of_earlier_runs(tmp_path, monkeypatch):
     from evroute.experiments import runner
 
     root = make_results(tmp_path / "r")
-    report = json.loads((root / "report.json").read_text())
+    report = json.loads((root / "report.json").read_text(encoding="utf-8"))
     report["scalability"] = {"status": "failed", "seconds": 60.0, "result": {"error": "MemoryError()"}}
     report["temperature"] = {"status": "failed", "seconds": 2.0, "result": {"error": "RuntimeError('cold')"}}
-    (root / "report.json").write_text(json.dumps(report))
+    (root / "report.json").write_text(json.dumps(report), encoding="utf-8")
 
     def vehicles(out, quick):
         write_csv(out / "results.csv", [{"vehicle": "sedan75", **row("bls-astar", 470.2)}])
@@ -764,7 +764,7 @@ def test_rerun_keeps_the_report_of_earlier_runs(tmp_path, monkeypatch):
 
     monkeypatch.setitem(runner.EXPERIMENTS, "vehicles", vehicles)
     runner.run_experiments(["vehicles"], root, quick=True)
-    merged = json.loads((root / "report.json").read_text())
+    merged = json.loads((root / "report.json").read_text(encoding="utf-8"))
     assert set(merged) == set(R.SECTION_IDS)
     assert merged["scalability"]["status"] == "failed" and merged["temperature"]["status"] == "failed"
     assert merged["vehicles"]["status"] == "ok" and merged["vehicles"]["quick"] is True and merged["vehicles"]["finished"]
@@ -773,9 +773,9 @@ def test_rerun_keeps_the_report_of_earlier_runs(tmp_path, monkeypatch):
     others = len(R.SECTION_IDS) - 3  # every experiment but scalability, temperature and vehicles: 1.5 s each
     assert p["run"]["total_seconds"] == pytest.approx(others * 1.5 + 60.0 + 2.0 + merged["vehicles"]["seconds"], abs=0.02)
     # a malformed report is replaced, not merged
-    (root / "report.json").write_text("[]")
+    (root / "report.json").write_text("[]", encoding="utf-8")
     runner.run_experiments(["vehicles"], root, quick=True, panel=False)
-    assert list(json.loads((root / "report.json").read_text())) == ["vehicles"]
+    assert list(json.loads((root / "report.json").read_text(encoding="utf-8"))) == ["vehicles"]
 
 
 def test_case_study_metadata_and_viewer_link(results_dir, tmp_path):

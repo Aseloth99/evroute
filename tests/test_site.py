@@ -363,7 +363,7 @@ def test_web_wheel_is_reproducible(tmp_path):
 
 
 def test_build_refuses_a_foreign_folder(tmp_path):
-    (tmp_path / "keep.txt").write_text("mine")
+    (tmp_path / "keep.txt").write_text("mine", encoding="utf-8")
     with pytest.raises(SystemExit):
         bs.build_site(tmp_path, wheel=tmp_path / "missing.whl", quick=True)
     assert (tmp_path / "keep.txt").exists()

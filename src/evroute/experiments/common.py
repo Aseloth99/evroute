@@ -22,7 +22,7 @@ def ensure_dir(p: Path) -> Path:
 
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> Path:
     if not rows:
-        path.write_text("")
+        path.write_text("", encoding="utf-8")
         return path
     keys: list[str] = []
     for r in rows:

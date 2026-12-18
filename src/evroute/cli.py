@@ -419,7 +419,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
     _print_plan(result, sc)
     if args.json:
         try:
-            Path(args.json).write_text(json.dumps(result.to_dict(trace_events=0), ensure_ascii=False, indent=1))
+            Path(args.json).write_text(json.dumps(result.to_dict(trace_events=0), ensure_ascii=False, indent=1), encoding="utf-8")
         except OSError as exc:
             raise _cannot_write(args.json, exc) from None
         print(f"wrote {args.json}")
