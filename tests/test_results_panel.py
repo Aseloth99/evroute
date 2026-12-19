@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import multiprocessing
 import re
 import shutil
 import subprocess
@@ -637,6 +638,13 @@ def test_real_data_checks_catch_violations(tmp_path):
     assert groups["more-stations-not-slower"]["passed"] == 0 and "karaman-istanbul" in groups["more-stations-not-slower"]["failures"][0]
 
 
+# The time budget stops the planner in a forked child process; where processes cannot be forked (Windows) the plan
+# runs in-process and is never stopped (see runner.plan_within_budget), so these two checks need fork.
+_NEEDS_FORK = pytest.mark.skipif("fork" not in multiprocessing.get_all_start_methods(),
+                                 reason="the time budget needs fork (not available on Windows)")
+
+
+@_NEEDS_FORK
 def test_plan_within_budget_returns_the_in_process_plan_or_stops():
     from evroute.experiments import runner
     from evroute.experiments.common import safe_plan
@@ -654,6 +662,7 @@ def test_plan_within_budget_returns_the_in_process_plan_or_stops():
     assert not over and p.total_time_s == ref.total_time_s
 
 
+@_NEEDS_FORK
 def test_real_data_experiment_records_runs_over_the_budget(tmp_path, monkeypatch):
     from evroute.experiments import runner
 
@@ -844,14 +853,14 @@ def _node() -> str | None:
 def test_javascript_files_parse():
     for rel in R.JS_FILES:
         path = (R.PANEL_DIR / rel).resolve()
-        res = subprocess.run([_node(), "--check", str(path)], capture_output=True, text=True)
+        res = subprocess.run([_node(), "--check", str(path)], capture_output=True, text=True, encoding="utf-8")
         assert res.returncode == 0, f"{rel}: {res.stderr}"
 
 
 def _has_playwright() -> bool:
     if _node() is None:
         return False
-    res = subprocess.run([_node(), "-e", "require('playwright')"], capture_output=True, text=True)
+    res = subprocess.run([_node(), "-e", "require('playwright')"], capture_output=True, text=True, encoding="utf-8")
     return res.returncode == 0
 
 
@@ -888,7 +897,7 @@ def test_dashboard_renders_in_headless_chromium(results_dir, tmp_path):
     out = R.build_results_html(results_dir, tmp_path / "panel.html")
     script = tmp_path / "check.js"
     script.write_text(BROWSER_SCRIPT, encoding="utf-8")
-    res = subprocess.run([_node(), str(script), str(out)], capture_output=True, text=True, timeout=120,
+    res = subprocess.run([_node(), str(script), str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120,
                          cwd=str(tmp_path), env={**__import__("os").environ, "NODE_PATH": _node_path()})
     data = json.loads(res.stdout.strip().splitlines()[-1])
     assert "fatal" not in data, data
@@ -899,6 +908,6 @@ def test_dashboard_renders_in_headless_chromium(results_dir, tmp_path):
 
 
 def _node_path() -> str:
-    res = subprocess.run([_node(), "-e", "console.log(require.resolve('playwright'))"], capture_output=True, text=True)
+    res = subprocess.run([_node(), "-e", "console.log(require.resolve('playwright'))"], capture_output=True, text=True, encoding="utf-8")
     p = Path(res.stdout.strip())
     return str(p.parent.parent) if p.exists() else ""

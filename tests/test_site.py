@@ -332,7 +332,7 @@ def test_site_javascript_parses(site, tmp_path):
                 files.append(f)
     assert len(files) >= 5
     for f in files:
-        res = subprocess.run(["node", "--check", str(f)], check=False, capture_output=True, text=True, timeout=60)
+        res = subprocess.run(["node", "--check", str(f)], check=False, capture_output=True, text=True, encoding="utf-8", timeout=60)
         assert res.returncode == 0, f"{f.name}: {res.stderr}"
 
 
@@ -487,7 +487,7 @@ def test_live_page_in_chromium_matches_the_cli(site, tmp_path, capsys):
              {"scenario": "corridor", "algorithms": ["greedy", "station-graph", "bls"]}]
     try:
         res = subprocess.run(["node", str(ROOT / "tests" / "browser" / "live_parity.js"), f"http://{host}/live/?lang=en",
-                              json.dumps(cases)], capture_output=True, text=True, timeout=1200, cwd=tmp_path)
+                              json.dumps(cases)], capture_output=True, text=True, encoding="utf-8", timeout=1200, cwd=tmp_path)
     finally:
         httpd.shutdown()
         httpd.server_close()

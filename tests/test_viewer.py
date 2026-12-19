@@ -332,7 +332,7 @@ def test_web_assets_exist_and_are_inlinable():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_javascript_parses():
     for name in JS_FILES:
-        res = subprocess.run(["node", "--check", str(WEB_DIR / "js" / name)], capture_output=True, text=True, timeout=60)
+        res = subprocess.run(["node", "--check", str(WEB_DIR / "js" / name)], capture_output=True, text=True, encoding="utf-8", timeout=60)
         assert res.returncode == 0, f"{name}: {res.stderr}"
 
 
@@ -404,7 +404,7 @@ def test_js_model_reproduces_the_evaluator(tmp_path, scenario, payload):
     data.write_text(json.dumps({"payload": payload, "waits": waits, "probes": probes}), encoding="utf-8")
     script = tmp_path / "harness.js"
     script.write_text(_JS_HARNESS, encoding="utf-8")
-    res = subprocess.run(["node", str(script), str(WEB_DIR), str(data)], capture_output=True, text=True, timeout=60)
+    res = subprocess.run(["node", str(script), str(WEB_DIR), str(data)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert res.returncode == 0, res.stderr
     got = json.loads(res.stdout)
     assert got["waits"] == pytest.approx(want_w, abs=0.02)  # payload rounds waits to 0.01 s
@@ -489,7 +489,7 @@ def test_js_model_animates_the_hold(tmp_path, tariff_case):
     data.write_text(json.dumps({"payload": d, "waits": [], "probes": probes}), encoding="utf-8")
     script = tmp_path / "harness.js"
     script.write_text(_JS_HARNESS, encoding="utf-8")
-    res = subprocess.run(["node", str(script), str(WEB_DIR), str(data)], capture_output=True, text=True, timeout=60)
+    res = subprocess.run(["node", str(script), str(WEB_DIR), str(data)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert res.returncode == 0, res.stderr
     states = json.loads(res.stdout)["states"]
     assert [s[0] for s in states] == ["hold", "hold", "hold", "wait", "setup", "charge"]
@@ -512,7 +512,7 @@ process.stdout.write(JSON.stringify({ tr: Object.keys(S.tr), en: Object.keys(S.e
 """
     script = tmp_path / "keys.js"
     script.write_text(harness, encoding="utf-8")
-    res = subprocess.run(["node", str(script), str(WEB_DIR)], capture_output=True, text=True, timeout=60)
+    res = subprocess.run(["node", str(script), str(WEB_DIR)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert res.returncode == 0, res.stderr
     keys = json.loads(res.stdout)
     assert sorted(keys["tr"]) == sorted(keys["en"])
@@ -604,7 +604,7 @@ def _run_ui_harness(tmp_path, payload, lang="en", words=()):
     data.write_text(json.dumps({"payload": payload, "lang": lang, "words": list(words)}), encoding="utf-8")
     script = tmp_path / "ui_harness.js"
     script.write_text(_UI_HARNESS, encoding="utf-8")
-    res = subprocess.run(["node", str(script), str(WEB_DIR), str(data)], capture_output=True, text=True, timeout=60)
+    res = subprocess.run(["node", str(script), str(WEB_DIR), str(data)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert res.returncode == 0, res.stderr
     return json.loads(res.stdout)
 
@@ -708,7 +708,7 @@ def test_viewer_ui_in_chromium(tmp_path):
     th.start()
     try:
         script = Path(__file__).resolve().parent / "browser" / "viewer_ui.js"
-        res = subprocess.run(["node", str(script), srv.url.rstrip("/") + "/?lang=tr"], capture_output=True, text=True,
+        res = subprocess.run(["node", str(script), srv.url.rstrip("/") + "/?lang=tr"], capture_output=True, text=True, encoding="utf-8",
                              timeout=900, cwd=tmp_path)
     finally:
         srv.shutdown()
@@ -1010,7 +1010,7 @@ def _run_live_harness(tmp_path):
     data.write_text(json.dumps({"vehicles": [v.name for v in VEHICLES.values()], "algorithms": list(REGISTRY)}), encoding="utf-8")
     script = tmp_path / "live_harness.js"
     script.write_text(_LIVE_HARNESS, encoding="utf-8")
-    res = subprocess.run(["node", str(script), str(WEB_DIR), str(data)], capture_output=True, text=True, timeout=60)
+    res = subprocess.run(["node", str(script), str(WEB_DIR), str(data)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert res.returncode == 0, res.stderr
     return json.loads(res.stdout)
 
